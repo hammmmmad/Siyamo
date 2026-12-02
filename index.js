@@ -10,7 +10,6 @@ async function startBot() {
     
     const sock = makeWASocket({
         auth: state,
-        printQRInTerminal: true,
         logger: pino({ level: 'silent' }),
         browser: ["Visa Guide", "Chrome", "1.0.0"]
     });
@@ -19,9 +18,17 @@ async function startBot() {
 
     sock.ev.on('connection.update', (update) => {
         const { connection, lastDisconnect, qr } = update;
+        
         if (qr) {
+            // چاپ لینک کلیک‌شدنی برای اسکن راحت با گوشی
+            console.log('\n\n👇 لطفا روی این لینک کلیک کنید و QR را اسکن کنید 👇\n');
+            console.log(`https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(qr)}`);
+            console.log('\n\n');
+            
+            // حالت متنی (برای دسکتاپ)
             qrcode.generate(qr, { small: true });
         }
+        
         if (connection === 'close') {
             const shouldReconnect = lastDisconnect.error?.output?.statusCode !== DisconnectReason.loggedOut;
             if (shouldReconnect) {
@@ -111,7 +118,7 @@ async function startBot() {
             return;
         }
 
-        // 🟢 4. پردازش انتخاب کشور (اطلاعات کامل)
+        // 🟢 4. پردازش انتخاب کشور (نمایش اطلاعات کامل)
         if (session.step === 'waiting_country') {
             
             if (text === '1') {
